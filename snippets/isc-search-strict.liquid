@@ -7,6 +7,7 @@
   Accepts:
   - terms: {String} il testo cercato
   - results: {Array} i risultati (prodotti, pagine, articoli)
+  Ogni parola deve essere l'inizio di una parola del titolo ("loren" trova "Loren", non "Florence").
 {%- endcomment -%}
 {%- liquid
   assign q = terms | downcase | replace: ',', ' ' | replace: '-', ' ' | strip
@@ -27,10 +28,11 @@
       if item.object_type != 'product'
         continue
       endif
-      assign t = item.title | downcase
+      assign t = item.title | downcase | replace: '-', ' ' | prepend: ' '
       assign ok = true
       for w in words
-        unless t contains w
+        assign wp = ' ' | append: w
+        unless t contains wp
           assign ok = false
           break
         endunless
