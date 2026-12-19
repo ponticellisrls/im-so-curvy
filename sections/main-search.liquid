@@ -66,19 +66,21 @@
 {%- liquid
   comment
     I'M So Curvy: con la ricerca precisa attiva (vedi snippets/isc-search-strict.liquid) la pagina carica
-    fino a 100 risultati, così i prodotti con le parole nel titolo non finiscono sulle pagine successive
+    fino a 250 risultati, così i prodotti con le parole nel titolo non finiscono sulle pagine successive
   endcomment
   assign isc_page_size = 24
-  if search.performed and search.terms != blank
-    capture isc_probe
-      render 'isc-search-strict', terms: search.terms, results: search.results
-    endcapture
-    assign isc_probe = isc_probe | strip
-    if isc_probe != blank
-      assign isc_page_size = 100
-    endif
-  endif
 -%}
+{%- if search.performed and search.terms != blank -%}
+  {%- comment -%}
+    Il controllo va fatto su tutti i risultati (fino a 250): senza paginate Shopify ne dà solo 50 e i prodotti
+    giusti, che la pertinenza di Shopify a volte mette oltre il 50° posto (es. "maglia salvavita"), si perdevano.
+  {%- endcomment -%}
+  {%- paginate search.results by 250 -%}
+    {%- capture isc_probe -%}{%- render 'isc-search-strict', terms: search.terms, results: search.results -%}{%- endcapture -%}
+  {%- endpaginate -%}
+  {%- assign isc_probe = isc_probe | strip -%}
+  {%- if isc_probe != blank -%}{%- assign isc_page_size = 250 -%}{%- endif -%}
+{%- endif -%}
 {% paginate search.results by isc_page_size %}
   {%- liquid
     comment
